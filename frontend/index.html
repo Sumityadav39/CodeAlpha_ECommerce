@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FORMA — Modern Commerce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="#" onclick="showPage('home')">FORMA</a>
+    <div class="nav-links">
+      <a href="#" onclick="showPage('home')">Shop</a>
+      <a href="#" onclick="showPage('orders')" class="orders-link hidden-auth">Orders</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" id="auth-btn" onclick="showPage('auth')">Sign In</button>
+      <span class="user-greeting hidden-auth" id="user-greeting"></span>
+      <button class="nav-btn ghost hidden-auth" onclick="logout()">Out</button>
+      <button class="cart-btn" onclick="toggleCart()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGES -->
+<main>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-eyebrow">New Collection 2025</p>
+      <h1 class="hero-title">Objects<br><em>Worth Keeping</em></h1>
+      <p class="hero-sub">Thoughtfully curated goods that earn their place in your life.</p>
+      <button class="btn-primary" onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">Explore Now</button>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-blob"></div>
+    </div>
+  </section>
+
+  <section class="products-section" id="products-section">
+    <div class="section-header">
+      <h2>The Collection</h2>
+      <div class="controls">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="search-input" placeholder="Search products…" oninput="filterProducts()"/>
+        </div>
+        <div class="category-pills" id="category-pills"></div>
+      </div>
+    </div>
+    <div class="products-grid" id="products-grid">
+      <div class="loading-spinner"><div class="spinner"></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- PRODUCT DETAIL PAGE -->
+<div id="page-detail" class="page">
+  <div class="detail-container" id="detail-container"></div>
+</div>
+
+<!-- AUTH PAGE -->
+<div id="page-auth" class="page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <div id="form-login">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Your password"/>
+        </div>
+        <div class="form-error" id="login-error"></div>
+        <button class="btn-primary full" onclick="doLogin()">Sign In</button>
+        <p class="auth-switch">No account? <a href="#" onclick="switchTab('register')">Create one</a></p>
+      </div>
+
+      <div id="form-register" class="hidden">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Your name"/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Min 6 characters"/>
+        </div>
+        <div class="form-error" id="reg-error"></div>
+        <button class="btn-primary full" onclick="doRegister()">Create Account</button>
+        <p class="auth-switch">Have an account? <a href="#" onclick="switchTab('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS PAGE -->
+<div id="page-orders" class="page">
+  <div class="orders-container">
+    <h2>Your Orders</h2>
+    <div id="orders-list"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<aside class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3>Your Cart</h3>
+    <button onclick="toggleCart()" class="close-btn">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-footer" id="cart-footer">
+    <div class="cart-empty">Your cart is empty</div>
+  </div>
+</aside>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay hidden" id="checkout-modal">
+  <div class="modal">
+    <h3>Complete Order</h3>
+    <div class="form-group">
+      <label>Shipping Address</label>
+      <textarea id="shipping-address" placeholder="Enter your full shipping address…" rows="3"></textarea>
+    </div>
+    <div class="order-summary" id="order-summary"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeCheckout()">Cancel</button>
+      <button class="btn-primary" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="brand">FORMA</span>
+    <span>© 2025 — All rights reserved</span>
+  </div>
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
